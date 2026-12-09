@@ -13,7 +13,6 @@ function cfg(string $key, string $default = ''): string
     return $v !== false && $v !== '' ? $v : $default;
 }
 
-// Kosongkan jika situs ada di root domain. Isi '/evaluasi-mbg' jika di subfolder.
 const BASE_URL = '';
 
 function db(): PDO
