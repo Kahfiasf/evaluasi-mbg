@@ -1,8 +1,4 @@
 <?php
-if (ob_get_level() === 0) {
-    ob_start();
-}
-<?php
 date_default_timezone_set('Asia/Jakarta');   // penting: menentukan "hari ini"
 
 // Pengaturan rahasia (password DB dll.) TIDAK ditulis di sini.
@@ -48,7 +44,7 @@ class DbSessionHandler implements SessionHandlerInterface {
     }
     public function write(string $id, string $data): bool {
         $stmt = db()->prepare("
-            INSERT INTO php_sessions (id, data, timestamp)
+            INSERT INTO php_sessions (id, data, timestamp) 
             VALUES (:id, :data, :ts)
             ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, timestamp = EXCLUDED.timestamp
         ");
@@ -59,7 +55,9 @@ class DbSessionHandler implements SessionHandlerInterface {
         return $stmt->execute([':id' => $id]);
     }
     public function gc(int $max_lifetime): int|false {
-        return 0;
+        $stmt = db()->prepare("DELETE FROM php_sessions WHERE timestamp < :old");
+        $stmt->execute([':old' => time() - $max_lifetime]);
+        return $stmt->rowCount();
     }
 }
 
