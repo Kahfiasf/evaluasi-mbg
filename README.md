@@ -16,8 +16,9 @@ Selain itu, aplikasi menyediakan akses bagi Admin SPPG untuk mengelola data dan 
 - **Interaksi Antarmuka:** JavaScript
 - **Basis Data:** PostgreSQL
 - **Koneksi Database:** PDO PostgreSQL
-- **Deployment:** Vercel
+- **Web Hosting:** Vercel
 - **Database Hosting:** Neon
+- **Repository:** GitHub
 - **Version Control:** Git dan GitHub
 
 ## Fitur Utama
