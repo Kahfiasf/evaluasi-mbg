@@ -119,13 +119,11 @@ Dokumentasi tampilan aplikasi:
 
 | Halaman | Pratinjau |
 |---|---|
-| Halaman Login | ![Halaman Login](screenshots/login.png) |
-| Dashboard Siswa | ![Dashboard Siswa](screenshots/dashboard-siswa.png) |
+| Halaman Login | ![Halaman Login](screenshots/login-siswa.png) |
 | Halaman Evaluasi Siswa | ![Evaluasi Siswa](screenshots/evaluasi-siswa.png) |
-| Dashboard Guru | ![Dashboard Guru](screenshots/dashboard-guru.png) |
 | Halaman Evaluasi Guru | ![Evaluasi Guru](screenshots/evaluasi-guru.png) |
 | Dashboard Admin | ![Dashboard Admin](screenshots/dashboard-admin.png) |
-| Manajemen Data dan Pertanyaan | ![Manajemen Data](screenshots/manajemen-data.png) |
+| Manajemen Pertanyaan | ![Manajemen Data Pertanyaan](screenshots/kelolasoal-admin.png) |
 | Hasil Evaluasi | ![Hasil Evaluasi](screenshots/hasil-evaluasi.png) |
 
 ## Sumber Pustaka dan Referensi
