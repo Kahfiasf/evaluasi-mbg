@@ -166,6 +166,8 @@ function head(string $title, string $bodyClass = ''): void
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#16141F">
     <title><?= e($title) ?> · Evaluasi MBG</title>
+        <link rel="icon" type="image/png" href="<?= e(asset('assets/img/logo.png')) ?>">
+    <link rel="apple-touch-icon" href="<?= e(asset('assets/img/logo.png')) ?>">
     <link rel="stylesheet" href="<?= e(asset('assets/css/style.css')) ?>">
 </head>
 <body class="<?= e($bodyClass) ?>">
