@@ -33,3 +33,34 @@ function db(): PDO
     }
     return $pdo;
 }
+class DbSessionHandler implements SessionHandlerInterface {
+    public function open(string $path, string $name): bool { return true; }
+    public function close(): bool { return true; }
+    public function read(string $id): string|false {
+        $stmt = db()->prepare("SELECT data FROM php_sessions WHERE id = :id");
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+        return $row ? $row['data'] : '';
+    }
+    public function write(string $id, string $data): bool {
+        $stmt = db()->prepare("
+            INSERT INTO php_sessions (id, data, timestamp) 
+            VALUES (:id, :data, :ts)
+            ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, timestamp = EXCLUDED.timestamp
+        ");
+        return $stmt->execute([':id' => $id, ':data' => $data, ':ts' => time()]);
+    }
+    public function destroy(string $id): bool {
+        $stmt = db()->prepare("DELETE FROM php_sessions WHERE id = :id");
+        return $stmt->execute([':id' => $id]);
+    }
+    public function gc(int $max_lifetime): int|false {
+        $stmt = db()->prepare("DELETE FROM php_sessions WHERE timestamp < :old");
+        $stmt->execute([':old' => time() - $max_lifetime]);
+        return $stmt->rowCount();
+    }
+}
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_set_save_handler(new DbSessionHandler(), true);
+}
