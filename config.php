@@ -1,4 +1,8 @@
 <?php
+if (ob_get_level() === 0) {
+    ob_start();
+}
+<?php
 date_default_timezone_set('Asia/Jakarta');   // penting: menentukan "hari ini"
 
 // Pengaturan rahasia (password DB dll.) TIDAK ditulis di sini.
