@@ -120,11 +120,25 @@ function salam(): string
     return 'Malam';
 }
 
-/** Header atas: avatar + judul + tombol Keluar (logout). */
+/** Ikon foto profil (siluet orang). Dipakai di avatar kartu dan pintasan "Akun". */
+function icon_user(string $class = 'ico-user'): string
+{
+    return '<svg class="' . e($class) . '" viewBox="0 0 32 32" aria-hidden="true" focusable="false">'
+        . '<path d="M3 31c0-7.2 5.6-11.5 13-11.5S29 23.8 29 31z"/>'
+        . '<circle cx="16" cy="10" r="7"/></svg>';
+}
+
+/** Avatar bulat berisi ikon foto profil. */
+function avatar(bool $guru = false): string
+{
+    return '<div class="avatar' . ($guru ? ' is-guru' : '') . '" aria-hidden="true">' . icon_user('ico-avatar') . '</div>';
+}
+
+/** Header atas: logo MBG + judul + tombol Keluar (logout). */
 function topbar(string $title, string $sub, string $class = ''): void
 { ?>
     <header class="topbar<?= $class !== '' ? ' ' . e($class) : '' ?>">
-        <div class="avatar" aria-hidden="true"></div>
+        <img class="topbar-logo" src="<?= e(url('assets/img/logo.png')) ?>" alt="Logo MBG" width="44" height="44">
         <div class="topbar-text">
             <div class="topbar-title"><?= e($title) ?></div>
             <div class="topbar-sub"><?= e($sub) ?></div>

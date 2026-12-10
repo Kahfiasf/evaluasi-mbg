@@ -53,10 +53,10 @@ head('Dashboard Admin', 'has-nav');
     </section>
 
     <nav class="quick" aria-label="Pintasan">
-        <a href="<?= e(url('admin/data.php')) ?>"><span class="quick-icon" aria-hidden="true">&#9636;</span><span>Data</span></a>
-        <a href="<?= e(url('admin/hasil.php')) ?>"><span class="quick-icon" aria-hidden="true">&#8599;</span><span>Hasil</span></a>
-        <a href="<?= e(url('admin/akun.php')) ?>"><span class="quick-icon" aria-hidden="true">&#9787;</span><span>Akun</span></a>
-        <a href="<?= e(url('admin/soal.php')) ?>"><span class="quick-icon" aria-hidden="true">?</span><span>Soal</span></a>
+        <a href="<?= e(url('admin/data.php')) ?>"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="ico-data"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8.5h10M7 12h10M7 15.5h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span>Data</span></a>
+        <a href="<?= e(url('admin/hasil.php')) ?>"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="ico-hasil"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Hasil</span></a>
+        <a href="<?= e(url('admin/akun.php')) ?>"><span class="quick-icon" aria-hidden="true"><?= icon_user('ico-user') ?></span><span>Akun</span></a>
+        <a href="<?= e(url('admin/soal.php')) ?>"><span class="quick-icon quick-q" aria-hidden="true">?</span><span>Soal</span></a>
     </nav>
 
     <div class="section-head">

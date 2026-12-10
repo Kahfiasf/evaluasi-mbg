@@ -82,7 +82,7 @@ head('Kelola Akun', 'has-nav');
     <?php foreach ($rows as $r): $guru = $r['role'] === 'guru'; ?>
         <article class="card <?= $r['aktif'] ? '' : 'is-nonaktif' ?>">
             <div class="person">
-                <div class="avatar <?= $guru ? 'is-guru' : '' ?>" aria-hidden="true"></div>
+                <?= avatar($guru) ?>
                 <div class="person-text">
                     <h2><?= e($r['nama']) ?></h2>
                     <p>@<?= e($r['username']) ?> · <?= $guru ? 'Guru · Wali Kelas ' : 'Siswa · Kelas ' ?><?= e($r['kelas']) ?></p>

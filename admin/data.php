@@ -3,26 +3,7 @@ require __DIR__ . '/../includes/helpers.php';
 require_role('admin');
 $pdo = db();
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    csrf_check();
-    $id = (int)($_POST['id'] ?? 0);
-    if (($_POST['aksi'] ?? '') === 'hapus' && $id) {
-        $pdo->beginTransaction();
-        try {
-            $pdo->prepare('DELETE FROM answers WHERE evaluation_id = :id')->execute([':id' => $id]);
-            $pdo->prepare('DELETE FROM evaluations WHERE id = :id')->execute([':id' => $id]);
-            $pdo->commit();
-            $_SESSION['pesan'] = 'Evaluasi dihapus.';
-        } catch (Throwable $ex) {
-            $pdo->rollBack();
-            $_SESSION['pesan'] = 'Gagal menghapus evaluasi.';
-        }
-    }
-    redirect('admin/data.php?' . http_build_query(['f' => $_GET['f'] ?? 'semua', 'q' => $_GET['q'] ?? '']));
-}
-
-$pesan = $_SESSION['pesan'] ?? '';
-unset($_SESSION['pesan']);
+// Halaman ini hanya untuk melihat data (tanpa tambah / ubah / hapus).
 
 $filters = ['semua' => 'Semua', 'siswa' => 'Siswa', 'guru' => 'Guru', 'masukan' => 'Ada Masukan'];
 $filter  = isset($filters[$_GET['f'] ?? '']) ? $_GET['f'] : 'semua';
@@ -49,15 +30,12 @@ $st = $pdo->prepare(
 );
 $st->execute($param);
 $rows = $st->fetchAll();
-$query = http_build_query(['f' => $filter, 'q' => $cari]);
 $bulan = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
 head('Data Evaluasi', 'has-nav');
 ?>
 <main class="app app-page">
-    <?php page_header('Data Evaluasi', 'admin/dashboard.php', '<a class="btn-tambah" href="' . e(url('admin/data_form.php')) . '">+ Tambah</a>', true); ?>
-
-    <?php if ($pesan): ?><p class="notice notice-ok flash" role="status"><?= e($pesan) ?></p><?php endif; ?>
+    <?php page_header('Data Evaluasi', 'admin/dashboard.php', '', true); ?>
 
     <div class="toolbar">
     <form method="get" role="search">
@@ -78,7 +56,7 @@ head('Data Evaluasi', 'has-nav');
     <?php foreach ($rows as $r): $ts = strtotime($r['dibuat']); $guru = $r['role'] === 'guru'; ?>
         <article class="card">
             <div class="person">
-                <div class="avatar <?= $guru ? 'is-guru' : '' ?>" aria-hidden="true"></div>
+                <?= avatar($guru) ?>
                 <div class="person-text">
                     <h2><?= e($r['nama']) ?></h2>
                     <p><?= $guru ? 'Guru · Wali Kelas ' : 'Siswa · Kelas ' ?><?= e($r['kelas']) ?> · <?= date('j', $ts) . ' ' . $bulan[(int)date('n', $ts)] . ' ' . date('H:i', $ts) ?></p>
@@ -93,19 +71,10 @@ head('Data Evaluasi', 'has-nav');
             <?php if ($guru && $r['isian']): ?>
                 <details><summary>Lihat jawaban</summary><p><?= nl2br(e($r['isian'])) ?></p></details>
             <?php endif; ?>
-            <div class="actions">
-                <a href="<?= e(url('admin/data_form.php?id=' . (int)$r['id'])) ?>">Ubah</a>
-                <form method="post" action="?<?= e($query) ?>" data-confirm="Hapus evaluasi <?= e($r['nama']) ?>? Tindakan ini tidak bisa dibatalkan.">
-                    <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-                    <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
-                    <button name="aksi" value="hapus" class="is-danger">Hapus</button>
-                </form>
-            </div>
         </article>
     <?php endforeach; ?>
 
     <?php $aktif = 'data'; require __DIR__ . '/../includes/admin_nav.php'; ?>
 </main>
-<script src="<?= e(url('assets/js/app.js')) ?>"></script>
 </body>
 </html>
