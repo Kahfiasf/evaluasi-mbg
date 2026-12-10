@@ -33,34 +33,47 @@ function db(): PDO
     }
     return $pdo;
 }
-class DbSessionHandler implements SessionHandlerInterface {
+class CookieSessionHandler implements SessionHandlerInterface {
+    private string $cookieName = 'mbg_sess';
+    private string $secret;
+
+    public function __construct() {
+        $this->secret = hash('sha256', cfg('DB_PASS', 'mbg_fallback_secret_key'), true);
+    }
     public function open(string $path, string $name): bool { return true; }
     public function close(): bool { return true; }
     public function read(string $id): string|false {
-        $stmt = db()->prepare("SELECT data FROM php_sessions WHERE id = :id");
-        $stmt->execute([':id' => $id]);
-        $row = $stmt->fetch();
-        return $row ? $row['data'] : '';
+        if (empty($_COOKIE[$this->cookieName])) return '';
+        $parts = explode('.', $_COOKIE[$this->cookieName], 2);
+        if (count($parts) !== 2) return '';
+        [$payload, $sig] = $parts;
+        if (!hash_equals(hash_hmac('sha256', $payload, $this->secret), $sig)) return '';
+        $decoded = base64_decode($payload, true);
+        return $decoded !== false ? $decoded : '';
     }
     public function write(string $id, string $data): bool {
-        $stmt = db()->prepare("
-            INSERT INTO php_sessions (id, data, timestamp) 
-            VALUES (:id, :data, :ts)
-            ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, timestamp = EXCLUDED.timestamp
-        ");
-        return $stmt->execute([':id' => $id, ':data' => $data, ':ts' => time()]);
+        $payload = base64_encode($data);
+        $sig = hash_hmac('sha256', $payload, $this->secret);
+        if (!headers_sent()) {
+            setcookie($this->cookieName, $payload . '.' . $sig, [
+                'expires'  => time() + 86400,
+                'path'     => '/',
+                'secure'   => true,
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+        }
+        return true;
     }
     public function destroy(string $id): bool {
-        $stmt = db()->prepare("DELETE FROM php_sessions WHERE id = :id");
-        return $stmt->execute([':id' => $id]);
+        if (!headers_sent()) {
+            setcookie($this->cookieName, '', ['expires' => time() - 3600, 'path' => '/']);
+        }
+        return true;
     }
-    public function gc(int $max_lifetime): int|false {
-        $stmt = db()->prepare("DELETE FROM php_sessions WHERE timestamp < :old");
-        $stmt->execute([':old' => time() - $max_lifetime]);
-        return $stmt->rowCount();
-    }
+    public function gc(int $max_lifetime): int|false { return 0; }
 }
 
 if (session_status() === PHP_SESSION_NONE) {
-    session_set_save_handler(new DbSessionHandler(), true);
+    session_set_save_handler(new CookieSessionHandler(), true);
 }
