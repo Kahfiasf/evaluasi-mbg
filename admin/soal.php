@@ -119,6 +119,6 @@ head('Kelola Pertanyaan', 'has-nav');
 
     <?php $aktif = 'soal'; require __DIR__ . '/../includes/admin_nav.php'; ?>
 </main>
-<script src="<?= e(url('assets/js/app.js')) ?>"></script>
+<script src="<?= e(asset('assets/js/app.js')) ?>"></script>
 </body>
 </html>

@@ -141,6 +141,6 @@ head('Evaluasi MBG');
         <?php endif; ?>
     </form>
 </main>
-<script src="<?= e(url('assets/js/app.js')) ?>"></script>
+<script src="<?= e(asset('assets/js/app.js')) ?>"></script>
 </body>
 </html>

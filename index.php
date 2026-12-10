@@ -123,6 +123,6 @@ head('Masuk', 'page-login');
 
     <p class="login-foot">SPPG · Program Makan Bergizi Gratis</p>
 </main>
-<script src="<?= e(url('assets/js/app.js')) ?>"></script>
+<script src="<?= e(asset('assets/js/app.js')) ?>"></script>
 </body>
 </html>

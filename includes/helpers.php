@@ -19,6 +19,13 @@ function url(string $path = ''): string
     return BASE_URL . '/' . ltrim($path, '/');
 }
 
+/** URL aset + versi isi file, supaya browser memuat ulang CSS/JS setelah deploy (cache aset 1 tahun). */
+function asset(string $path): string
+{
+    $f = __DIR__ . '/../' . ltrim($path, '/');
+    return url($path) . (is_file($f) ? '?v=' . substr(md5_file($f), 0, 10) : '');
+}
+
 function redirect(string $path): void
 {
     header('Location: ' . url($path));
@@ -159,7 +166,7 @@ function head(string $title, string $bodyClass = ''): void
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#16141F">
     <title><?= e($title) ?> · Evaluasi MBG</title>
-    <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('assets/css/style.css')) ?>">
 </head>
 <body class="<?= e($bodyClass) ?>">
 <?php }

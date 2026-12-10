@@ -125,6 +125,6 @@ head('Hasil Evaluasi', 'has-nav');
 
     <?php $aktif = 'hasil'; require __DIR__ . '/../includes/admin_nav.php'; ?>
 </main>
-<script src="<?= e(url('assets/js/app.js')) ?>"></script>
+<script src="<?= e(asset('assets/js/app.js')) ?>"></script>
 </body>
 </html>

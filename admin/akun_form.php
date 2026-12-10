@@ -132,6 +132,6 @@ head($judul, 'has-nav');
 
     <?php $aktif = 'akun'; require __DIR__ . '/../includes/admin_nav.php'; ?>
 </main>
-<script src="<?= e(url('assets/js/app.js')) ?>"></script>
+<script src="<?= e(asset('assets/js/app.js')) ?>"></script>
 </body>
 </html>
