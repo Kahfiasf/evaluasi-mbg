@@ -1,11 +1,29 @@
-# Deploy Evaluasi MBG (hosting PHP biasa)
+# Deploy Evaluasi MBG — Vercel + Neon
 
-Syarat: PHP 8.1+ dengan ekstensi `pdo_pgsql` dan `mbstring`, PostgreSQL, Apache (atau Nginx).
+## Struktur
+- `api/index.php` : router tunggal (semua halaman PHP lewat sini)
+- `includes/session.php` : session cookie bertanda tangan (tanpa database)
+- `config.php` : koneksi PostgreSQL (Neon)
+- `vercel.json` : runtime `vercel-php`, region, cache aset
 
-1. Buat database + user di PostgreSQL, lalu: `psql -d evaluasi_mbg -f schema.sql`
-2. Salin `config.local.example.php` menjadi `config.local.php`, isi password DB (atau set env DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASS).
-3. Buat admin pertama: `php tools/buat_admin.php`
-4. Unggah semua file ke folder web. Jika di subfolder, ubah `BASE_URL` di `config.php`.
-5. Setelah SSL aktif, buka komentar blok "Paksa HTTPS" di `.htaccess`.
-6. Di Nginx: `.htaccess` tidak dipakai, blokir akses ke `config.local.php`, `schema.sql`, `tools/`, `includes/`.
-Jika situs di belakang proxy/Cloudflare, batas percobaan login memakai IP proxy; sesuaikan pengambilan IP di `index.php`.
+## Environment Variables (Vercel → Settings → Environment Variables)
+| Nama | Isi |
+|---|---|
+| `DB_HOST` | host **pooled** Neon, berakhiran `-pooler.<region>.aws.neon.tech` |
+| `DB_PORT` | `5432` |
+| `DB_NAME` | nama database Neon |
+| `DB_USER` / `DB_PASS` | dari Neon |
+| `APP_SECRET` | string acak panjang (`openssl rand -hex 32`) — **wajib** |
+
+## Kecepatan: 3 hal yang harus cocok
+1. **Region Vercel = region Neon.** Database di Sydney (`ap-southeast-2`) → `"regions": ["syd1"]` di `vercel.json`
+   (sudah diset). Jika Neon di region lain, ubah (mis. Frankfurt → `fra1`, N. Virginia → `iad1`).
+2. **Pakai host `-pooler`** di `DB_HOST`.
+3. Neon gratis tidur setelah ±5 menit tanpa trafik; request pertama setelahnya lambat (cold start).
+   Itu normal untuk paket gratis.
+
+## Database
+Jalankan `schema.sql` sekali di Neon SQL Editor. Tabel `php_sessions` tidak dipakai lagi (dihapus oleh schema.sql).
+
+## Lokal
+Salin kredensial ke `config.local.php` (di-.gitignore). File ini tidak ikut ter-deploy.

@@ -49,7 +49,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare('DELETE FROM login_attempts WHERE ip = :ip AND username = :u')
                 ->execute([':ip' => $ip, ':u' => $username]);
 
-            session_regenerate_id(true);
             unset($_SESSION['csrf']);
             $_SESSION['user'] = [
                 'id'    => (int)$row['id'],

@@ -1,0 +1,5 @@
+config.local.php
+.claude
+.mcp.json
+README-DEPLOY.md
+schema.sql

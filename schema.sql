@@ -1,5 +1,5 @@
 -- Jalankan sekali di database kosong (psql -d evaluasi_mbg -f schema.sql).
--- Lalu buat admin pertama:  php tools/buat_admin.php
+-- Session TIDAK memakai database (cookie bertanda tangan), jadi tidak ada tabel php_sessions.
 
 CREATE TABLE users (
     id            SERIAL PRIMARY KEY,
@@ -61,3 +61,9 @@ INSERT INTO questions (role, urutan, teks, tipe, label) VALUES
  ('guru',  1, 'Apakah distribusi makanan tepat waktu?',          'teks',   NULL),
  ('guru',  2, 'Apakah jumlah makanan sesuai jumlah siswa?',      'teks',   NULL),
  ('guru',  3, 'Apa kendala yang ditemui hari ini?',              'teks',   NULL);
+
+-- Index tambahan (aman dijalankan ulang)
+CREATE INDEX IF NOT EXISTS answers_eval_q_idx ON answers (evaluation_id, question_id);
+CREATE INDEX IF NOT EXISTS evaluations_dibuat_idx ON evaluations (dibuat DESC);
+CREATE INDEX IF NOT EXISTS users_role_aktif_idx ON users (role, aktif);
+DROP TABLE IF EXISTS php_sessions;   -- sisa versi lama

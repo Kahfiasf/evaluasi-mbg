@@ -56,8 +56,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$sudah) {
         $ins->execute([':u' => $user['id'], ':t' => $today, ':m' => $masukan !== '' ? $masukan : null]);
         $evId = $ins->fetchColumn();
         if ($evId) {
-            $a = $pdo->prepare('INSERT INTO answers (evaluation_id, question_id, nilai, jawaban) VALUES (?, ?, ?, ?)');
-            foreach ($rows as [$qid, $nilai, $jawab]) $a->execute([$evId, $qid, $nilai, $jawab]);
+            // satu INSERT multi-baris (bukan satu query per jawaban)
+            $ph = []; $val = [];
+            foreach ($rows as [$qid, $nilai, $jawab]) { $ph[] = '(?, ?, ?, ?)'; array_push($val, $evId, $qid, $nilai, $jawab); }
+            if ($ph) $pdo->prepare('INSERT INTO answers (evaluation_id, question_id, nilai, jawaban) VALUES ' . implode(',', $ph))->execute($val);
         }
         $pdo->commit();
         } catch (Throwable $ex) {

@@ -4,28 +4,26 @@ $user  = require_role('admin');
 $pdo   = db();
 $today = date('Y-m-d');
 
+// Satu query untuk semua angka ringkasan (hemat bolak-balik ke database)
 $st = $pdo->prepare(
-    "SELECT u.role, COUNT(*) AS n FROM evaluations e JOIN users u ON u.id = e.user_id
-     WHERE e.tanggal = :t GROUP BY u.role"
+    "SELECT
+       (SELECT COUNT(*) FROM evaluations e JOIN users u ON u.id = e.user_id
+         WHERE e.tanggal = :t1 AND u.role = 'siswa') AS n_siswa,
+       (SELECT COUNT(*) FROM evaluations e JOIN users u ON u.id = e.user_id
+         WHERE e.tanggal = :t2 AND u.role = 'guru')  AS n_guru,
+       (SELECT COUNT(*) FROM users WHERE role <> 'admin' AND aktif = TRUE) AS akun,
+       (SELECT ROUND(AVG(a.nilai)::numeric, 1) FROM answers a JOIN evaluations e ON e.id = a.evaluation_id
+         WHERE e.tanggal = :t3 AND a.nilai IS NOT NULL) AS skor,
+       (SELECT COUNT(*) FROM evaluations WHERE tanggal = :t4 AND masukan IS NOT NULL AND masukan <> '') AS masukan_baru"
 );
-$st->execute([':t' => $today]);
-$per = ['siswa' => 0, 'guru' => 0];
-foreach ($st->fetchAll() as $r) if (isset($per[$r['role']])) $per[$r['role']] = (int)$r['n'];
-$masuk = $per['siswa'] + $per['guru'];
-
-$akun = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role <> 'admin' AND aktif = TRUE")->fetchColumn();
-$persen = $akun > 0 ? min(100, round($masuk / $akun * 100)) : 0;
-
-$st = $pdo->prepare(
-    "SELECT ROUND(AVG(a.nilai)::numeric, 1) FROM answers a JOIN evaluations e ON e.id = a.evaluation_id
-     WHERE e.tanggal = :t AND a.nilai IS NOT NULL"
-);
-$st->execute([':t' => $today]);
-$skor = $st->fetchColumn();
-
-$st = $pdo->prepare("SELECT COUNT(*) FROM evaluations WHERE tanggal = :t AND masukan IS NOT NULL AND masukan <> ''");
-$st->execute([':t' => $today]);
-$masukanBaru = (int)$st->fetchColumn();
+$st->execute([':t1' => $today, ':t2' => $today, ':t3' => $today, ':t4' => $today]);
+$r = $st->fetch();
+$per         = ['siswa' => (int)$r['n_siswa'], 'guru' => (int)$r['n_guru']];
+$masuk       = $per['siswa'] + $per['guru'];
+$akun        = (int)$r['akun'];
+$persen      = $akun > 0 ? min(100, round($masuk / $akun * 100)) : 0;
+$skor        = $r['skor'];
+$masukanBaru = (int)$r['masukan_baru'];
 
 $terbaru = $pdo->query(
     "SELECT u.nama, u.role, u.kelas, e.masukan FROM evaluations e JOIN users u ON u.id = e.user_id

@@ -1,21 +1,12 @@
 <?php
 require_once __DIR__ . '/../config.php';
 
-$_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-       || strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+require_once __DIR__ . '/session.php';
 
 if (PHP_SAPI !== 'cli' && !headers_sent()) {
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
     header('Referrer-Policy: same-origin');
-}
-
-if (session_status() === PHP_SESSION_NONE) {
-    session_set_cookie_params([
-        'lifetime' => 0, 'path' => '/', 'httponly' => true,
-        'secure' => $_https, 'samesite' => 'Lax',
-    ]);
-    session_start();
 }
 
 function e(?string $s): string
